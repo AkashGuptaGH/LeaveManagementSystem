@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Management Portal - Login</title>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .login-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 28px;
+            margin: 0 auto 20px;
+        }
+        
+        .login-header h1 {
+            font-size: 24px;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+        
+        .login-header p {
+            color: var(--gray-500);
+            font-size: 14px;
+        }
+        
+        .toggle-section {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .toggle-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .toggle-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        
+        .credentials-info {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+        
+        .credentials-info .title {
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .cred-item {
+            color: var(--gray-600);
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+        
+        .cred-item strong {
+            color: var(--gray-900);
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--gray-200);
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-logo">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h1>Welcome Back</h1>
+            <p>Leave Management Portal</p>
+        </div>
+        
+        <div class="toggle-section">
+            <a href="#" class="toggle-link" id="toggleAdmin" onclick="showAdmin(); return false;">
+                <i class="fas fa-user-shield"></i> Login as Administrator
+            </a>
+            <a href="#" class="toggle-link hide" id="toggleEmployee" onclick="showEmployee(); return false;">
+                <i class="fas fa-user"></i> Login as Employee
+            </a>
+        </div>
+
+        <div class="credentials-info">
+            <div class="title">
+                <i class="fas fa-info-circle"></i>
+                <span>Test Credentials</span>
+            </div>
+            <div class="cred-item"><strong>Employees:</strong></div>
+            <div class="cred-item">• EMP001 / pass123 (John Smith)</div>
+            <div class="cred-item">• EMP002 / pass456 (Sarah Johnson)</div>
+            <div class="cred-item">• EMP003 / pass789 (Mike Davis)</div>
+            <div class="cred-item" style="margin-top: 12px;"><strong>Admin:</strong></div>
+            <div class="cred-item">• admin / admin123</div>
+        </div>
+
+        <div id="employeeFields">
+            <div class="form-group">
+                <label for="empId">Employee ID</label>
+                <input type="text" id="empId" placeholder="Enter your employee ID" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="empPassword">Password</label>
+                <input type="password" id="empPassword" placeholder="Enter your password" autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="handleEmployeeLogin()">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </div>
+
+        <div id="adminFields" class="hide">
+            <div class="form-group">
+                <label for="adminId">Admin Username</label>
+                <input type="text" id="adminId" placeholder="Enter admin username" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword">Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter admin password" autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="handleAdminLogin()">
+                <i class="fas fa-shield-alt"></i> Admin Login
+            </button>
+        </div>
+
+        <div class="form-footer">
+            © 2026 Leave Management Portal
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+<script>
+function showAdmin() {
+    document.getElementById('employeeFields').classList.add('hide');
+    document.getElementById('adminFields').classList.remove('hide');
+    document.getElementById('toggleAdmin').classList.add('hide');
+    document.getElementById('toggleEmployee').classList.remove('hide');
+}
+
+function showEmployee() {
+    document.getElementById('adminFields').classList.add('hide');
+    document.getElementById('employeeFields').classList.remove('hide');
+    document.getElementById('toggleEmployee').classList.add('hide');
+    document.getElementById('toggleAdmin').classList.remove('hide');
+}
+
+async function handleEmployeeLogin() {
+    const username = document.getElementById('empId').value.trim();
+    const password = document.getElementById('empPassword').value;
+
+    if (!username || !password) {
+        alert('Please fill in all fields');
+        return;
+    }
+
+    try {
+        const result = await login(username, password);
+
+        if (result.success) {
+            window.location.href = result.redirect;
+        } else {
+            alert(result.message || 'Login failed');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Login failed');
+    }
+}
+
+async function handleAdminLogin() {
+    const username = document.getElementById('adminId').value.trim();
+    const password = document.getElementById('adminPassword').value;
+
+    if (!username || !password) {
+        alert('Please fill in all fields');
+        return;
+    }
+
+    try {
+        const result = await login(username, password);
+
+        if (result.success) {
+            window.location.href = result.redirect;
+        } else {
+            alert(result.message || 'Login failed');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Login failed');
+    }
+}
+
+document.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        const adminVisible = !document
+            .getElementById('adminFields')
+            .classList.contains('hide');
+
+        if (adminVisible) {
+            handleAdminLogin();
+        } else {
+            handleEmployeeLogin();
+        }
+    }
+});
+</script>

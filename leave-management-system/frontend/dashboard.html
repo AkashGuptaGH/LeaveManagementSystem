@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Leave Management Portal</title>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body onload="initDashboard()">
+    <header class="header">
+        <div class="header-left">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="brand">
+                    <div class="brand-title">Leave Portal</div>
+                    <div class="brand-subtitle">Management System</div>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-profile" onclick="toggleDropdown()">
+                <div class="user-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name" id="username-display">Loading...</div>
+                    <div class="user-role" id="userRole">...</div>
+                </div>
+            </div>
+            <div class="dropdown-toggle" onclick="toggleDropdown()">
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </header>
+
+    <div class="dropdown-menu" id="dropdownMenu">
+        <ul>
+            <li onclick="showProfile()"><i class="fas fa-user"></i> My Profile</li>
+            <li class="divider" id="userId">ID: Loading...</li>
+            <li onclick="showSettings()"><i class="fas fa-cog"></i> Settings</li>
+            <li class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+        </ul>
+    </div>
+
+    <div class="container hide" id="employeeView">
+        <div class="page-header">
+            <h1 class="page-title">My Leave Dashboard</h1>
+            <p class="page-subtitle">Manage your leave applications and track your leave balance</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Total Applied</div>
+                    <div class="stat-icon blue">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="totalLeaves">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="pendingLeaves">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="approvedLeaves">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Rejected</div>
+                    <div class="stat-icon red">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="rejectedLeaves">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Leave Balance</h3>
+            </div>
+            <div class="stats-grid" style="margin-bottom: 0;">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">Used Days</div>
+                        <div class="stat-icon red">
+                            <i class="fas fa-minus-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="usedDays">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">Balance Days</div>
+                        <div class="stat-icon green">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="balanceDays">20</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">My Leave Applications</h3>
+                <button class="btn btn-primary" onclick="openModal('applyLeaveModal')">
+                    <i class="fas fa-plus"></i> Apply for Leave
+                </button>
+            </div>
+            <div class="leave-grid" id="leavesContainer"></div>
+        </div>
+    </div>
+
+    <div class="container hide" id="adminView">
+        <div class="page-header">
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-subtitle">Manage all employee leave requests and approvals</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Total Leaves</div>
+                    <div class="stat-icon blue">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="adminTotalLeaves">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Pending Review</div>
+                    <div class="stat-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="adminPendingLeaves">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="adminApprovedLeaves">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Total Employees</div>
+                    <div class="stat-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="totalEmployees">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">All Leave Requests</h3>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Leave Type</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Days</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allLeavesTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="applyLeaveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Apply for Leave</h3>
+                <span class="modal-close" onclick="closeModal('applyLeaveModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="leaveForm" onsubmit="event.preventDefault(); applyLeave();">
+                    <div class="form-group">
+                        <label for="leaveType">Leave Type <span class="required">*</span></label>
+                        <select id="leaveType" required>
+                            <option value="">Select leave type</option>
+                            <option value="casual">Casual Leave</option>
+                            <option value="sick">Sick Leave</option>
+                            <option value="vacation">Vacation Leave</option>
+                            <option value="emergency">Emergency Leave</option>
+                            <option value="maternity">Maternity Leave</option>
+                            <option value="paternity">Paternity Leave</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Start Date <span class="required">*</span></label>
+                            <input type="date" id="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">End Date <span class="required">*</span></label>
+                            <input type="date" id="endDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reason">Reason <span class="required">*</span></label>
+                        <textarea id="reason" placeholder="Please provide a detailed reason for your leave" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('applyLeaveModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="applyLeave()">
+                    <i class="fas fa-paper-plane"></i> Submit Application
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
