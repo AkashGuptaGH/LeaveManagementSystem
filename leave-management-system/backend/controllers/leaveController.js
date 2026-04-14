@@ -4,10 +4,13 @@ const getEmployeeLeaves = async (req, res) => {
     const userId = req.session.userId;
 
     try {
-        const [leaves] = await db.query(
-            'SELECT * FROM leave_applications WHERE user_id = ? ORDER BY applied_date DESC',
-            [userId]
-        );
+        const [leaves] = await db.query(`
+            SELECT la.*, lt.type_name as leave_type 
+            FROM leave_applications la
+            JOIN leave_types lt ON la.leave_type_id = lt.leave_type_id
+            WHERE la.user_id = ? 
+            ORDER BY la.applied_date DESC
+        `, [userId]);
 
         res.json({ success: true, leaves });
     } catch (error) {
@@ -22,9 +25,11 @@ const getEmployeeLeaves = async (req, res) => {
 const getAllLeaves = async (req, res) => {
     try {
         const [leaves] = await db.query(`
-            SELECT la.*, u.name, u.department 
+            SELECT la.*, u.name, d.dept_name as department, lt.type_name as leave_type 
             FROM leave_applications la
             JOIN users u ON la.user_id = u.user_id
+            LEFT JOIN departments d ON u.dept_id = d.dept_id
+            JOIN leave_types lt ON la.leave_type_id = lt.leave_type_id
             ORDER BY la.applied_date DESC
         `);
 
@@ -66,7 +71,7 @@ const applyLeave = async (req, res) => {
 
         const [result] = await db.query(
             `INSERT INTO leave_applications 
-            (user_id, leave_type, start_date, end_date, total_days, reason, applied_date) 
+            (user_id, leave_type_id, start_date, end_date, total_days, reason, applied_date) 
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
             [userId, leaveType, startDate, endDate, totalDays, reason, appliedDate]
         );
@@ -271,13 +276,34 @@ const getAdminStats = async (req, res) => {
             SELECT 
                 COUNT(*) as total,
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
-                SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved
+                SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved,
+                SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected
             FROM leave_applications
         `);
 
+        const [onLeaveToday] = await db.query(`
+            SELECT COUNT(*) as count 
+            FROM leave_applications 
+            WHERE status = 'approved' 
+            AND CURDATE() BETWEEN start_date AND end_date
+        `);
+
         const [employeeCount] = await db.query(
-            "SELECT COUNT(*) as count FROM users WHERE role = 'employee'"
+            "SELECT COUNT(*) as count FROM users WHERE role_id = 2"
         );
+        
+        const [teamAvailability] = await db.query(`
+            SELECT 
+                d.dept_name,
+                COUNT(DISTINCT u.user_id) as total_users,
+                COUNT(DISTINCT la.user_id) as users_on_leave
+            FROM departments d
+            LEFT JOIN users u ON d.dept_id = u.dept_id
+            LEFT JOIN leave_applications la ON u.user_id = la.user_id 
+                AND la.status = 'approved' 
+                AND CURDATE() BETWEEN la.start_date AND la.end_date
+            GROUP BY d.dept_id, d.dept_name
+        `);
 
         res.json({
             success: true,
@@ -285,8 +311,11 @@ const getAdminStats = async (req, res) => {
                 totalLeaves: leaveStats[0].total || 0,
                 pendingLeaves: leaveStats[0].pending || 0,
                 approvedLeaves: leaveStats[0].approved || 0,
+                rejectedLeaves: leaveStats[0].rejected || 0,
+                onLeaveToday: onLeaveToday[0].count || 0,
                 totalEmployees: employeeCount[0].count || 0
-            }
+            },
+            teamAvailability
         });
     } catch (error) {
         console.error('Error fetching admin stats:', error);

@@ -13,192 +13,286 @@
 </head>
 
 <body onload="initDashboard()">
-    <header class="header">
-        <div class="header-left">
-            <div class="logo-container">
-                <div class="logo">
-                    <i class="fas fa-calendar-check"></i>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-layer-group"></i>
                 </div>
-                <div class="brand">
-                    <div class="brand-title">Leave Portal</div>
-                    <div class="brand-subtitle">Management System</div>
-                </div>
-            </div>
-        </div>
-        <div class="header-right">
-            <div class="user-profile" onclick="toggleDropdown()">
-                <div class="user-avatar">A</div>
-                <div class="user-info">
-                    <div class="user-name" id="username-display">Loading...</div>
-                    <div class="user-role" id="userRole">...</div>
+                <div class="sidebar-brand">
+                    Luminous Enterprise
+                    <span>Portal Executive Suite</span>
                 </div>
             </div>
-            <div class="dropdown-toggle" onclick="toggleDropdown()">
-                <i class="fas fa-chevron-down"></i>
-            </div>
-        </div>
-    </header>
+            
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="switchNavTab(this, 'dashboard')"><i class="fas fa-th-large"></i> Dashboard</li>
+                <li class="nav-item" onclick="switchNavTab(this, 'applications')"><i class="fas fa-file-alt"></i> Applications</li>
+                <li class="nav-item" onclick="switchNavTab(this, 'management')"><i class="fas fa-users-cog"></i> Management</li>
+            </ul>
+            
+            <ul class="nav-menu" style="flex-grow:0;">
+                <li class="nav-item"><i class="far fa-question-circle"></i> Help</li>
+                <li class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+            </ul>
+        </aside>
 
-    <div class="dropdown-menu" id="dropdownMenu">
-        <ul>
-            <li onclick="showProfile()"><i class="fas fa-user"></i> My Profile</li>
-            <li class="divider" id="userId">ID: Loading...</li>
-            <li onclick="showSettings()"><i class="fas fa-cog"></i> Settings</li>
-            <li class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
-        </ul>
-    </div>
-
-    <div class="container hide" id="employeeView">
-        <div class="page-header">
-            <h1 class="page-title">My Leave Dashboard</h1>
-            <p class="page-subtitle">Manage your leave applications and track your leave balance</p>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Total Applied</div>
-                    <div class="stat-icon blue">
-                        <i class="fas fa-file-alt"></i>
-                    </div>
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Nav -->
+            <nav class="top-nav">
+                <div class="top-nav-tabs">
+                    <div class="nav-tab active" onclick="switchNavTab(this, 'dashboard')">Dashboard</div>
+                    <div class="nav-tab" onclick="switchNavTab(this, 'applications')">Applications</div>
+                    <div class="nav-tab" onclick="switchNavTab(this, 'management')">Management</div>
                 </div>
-                <div class="stat-value" id="totalLeaves">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Pending</div>
-                    <div class="stat-icon orange">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                </div>
-                <div class="stat-value" id="pendingLeaves">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Approved</div>
-                    <div class="stat-icon green">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                </div>
-                <div class="stat-value" id="approvedLeaves">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Rejected</div>
-                    <div class="stat-icon red">
-                        <i class="fas fa-times-circle"></i>
-                    </div>
-                </div>
-                <div class="stat-value" id="rejectedLeaves">0</div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">Leave Balance</h3>
-            </div>
-            <div class="stats-grid" style="margin-bottom: 0;">
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-label">Used Days</div>
-                        <div class="stat-icon red">
-                            <i class="fas fa-minus-circle"></i>
+                
+                <div class="nav-right">
+                    <div class="icon-btn notif-toggle" onclick="toggleNotifs()" style="position:relative;">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notifCount" style="display:none; position:absolute; top:-6px; right:-6px; font-size:10px; padding:2px 5px;">0</span>
+                        
+                        <div id="notifMenu" class="dropdown-menu" style="position:absolute; top:40px; right:0; width:300px; background:white; border:1px solid #eee; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1); display:none; z-index:100; text-align:left; overflow:hidden;">
+                            <div style="padding:12px 16px; font-weight:600; border-bottom:1px solid #eee; background:#f8fafc; color:#1e293b;">Notifications</div>
+                            <ul id="notifList" style="list-style:none; padding:0; margin:0; max-height:300px; overflow-y:auto;">
+                                <!-- Injected dynamically -->
+                            </ul>
                         </div>
                     </div>
-                    <div class="stat-value" id="usedDays">0</div>
+                    <div class="icon-btn" onclick="showSettings()">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="nav-profile" onclick="openModal('profileModal')">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div id="username-display" style="display:none;"></div> <!-- Keep for JS compatibility -->
+                    <div id="userRole" style="display:none;"></div>
+                    <div id="userId" style="display:none;"></div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-label">Balance Days</div>
-                        <div class="stat-icon green">
-                            <i class="fas fa-calendar-alt"></i>
+            </nav>
+            
+            <!-- Employee View (Hidden by default) -->
+            <div id="employeeView" class="content hide">
+                <div class="content-header">
+                    <div>
+                        <div class="content-title">Luminous Enterprise</div>
+                        <h1 class="content-headline">My Leave Dashboard</h1>
+                        <p style="color:var(--gray-500); margin-top:4px;">Manage your professional downtime and balance with editorial precision.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openModal('applyLeaveModal')" style="padding: 12px 24px;">
+                            <i class="fas fa-plus"></i> Apply for Leave
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="emp-tab-dashboard" class="tab-section">
+                    <div class="stats-row">
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name"><i class="fas fa-list-ul" style="color:#a5b4fc; background:#eef2ff; padding:6px; border-radius:6px;"></i> TOTAL APPLIED</div>
+                                <div class="stat-number" id="totalLeaves">00</div>
+                            </div>
+                        </div>
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name"><i class="fas fa-clock" style="color:#93c5fd; background:#eff6ff; padding:6px; border-radius:6px;"></i> PENDING</div>
+                                <div class="stat-number" id="pendingLeaves" style="color:#3b82f6;">00</div>
+                            </div>
+                        </div>
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name"><i class="fas fa-check-circle" style="color:#34d399; background:#ecfdf5; padding:6px; border-radius:6px;"></i> APPROVED</div>
+                                <div class="stat-number" id="approvedLeaves" style="color:#10b981;">00</div>
+                            </div>
+                        </div>
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name"><i class="fas fa-times-circle" style="color:#f87171; background:#fef2f2; padding:6px; border-radius:6px;"></i> REJECTED</div>
+                                <div class="stat-number" id="rejectedLeaves" style="color:#ef4444;">00</div>
+                            </div>
                         </div>
                     </div>
-                    <div class="stat-value" id="balanceDays">20</div>
+
+                    <div class="layout-split">
+                        <div class="side-widget-area" style="flex:1; max-width:100%;">
+                            <!-- Balance Card (Dark) -->
+                            <div class="widget-card widget-dark" style="margin-bottom:0;">
+                                <div class="widget-title">Leave Balance Status</div>
+                                <div style="margin-top:24px;">
+                                    <div class="balance-row">
+                                        <div>
+                                            <div class="balance-large" id="balanceDaysDark">17</div>
+                                            <div class="balance-label">BALANCE DAYS</div>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <div class="balance-small" id="usedDaysDark">03</div>
+                                            <div class="balance-label">USED DAYS</div>
+                                        </div>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar-fill" style="width: 15%;" id="balanceProgressBar"></div>
+                                    </div>
+                                    <div class="progress-stats">
+                                        <span id="pbLabelUsed">USED (15%)</span>
+                                        <span>20 DAYS TOTAL ANNUAL ENTITLEMENT</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="emp-tab-applications" class="tab-section hide">
+                    <div class="main-list-area">
+                        <div class="list-section-header">
+                            <span style="color:var(--gray-900);">My Leave Applications</span>
+                            <span style="font-size:13px; font-weight:500; color:var(--gray-500); cursor:pointer;">Latest Records <i class="fas fa-sort"></i></span>
+                        </div>
+                        <div class="list-container" id="leavesContainer">
+                            <!-- Injected JS h-cards will go here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="emp-tab-management" class="tab-section hide">
+                    <div class="side-widget-area" style="max-width: 100%;">
+                        <!-- Policies Card -->
+                        <div class="widget-card">
+                            <div class="widget-title" style="color:var(--primary); margin-bottom:16px;">Department Policies</div>
+                            <ul class="policy-list">
+                                <li>
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>Leave requests must be submitted <strong>14 days</strong> in advance for planned vacations.</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-briefcase-medical"></i>
+                                    <span>Sick leaves exceeding 2 days require a valid medical practitioner's note.</span>
+                                </li>
+                            </ul>
+                            <button class="btn btn-secondary" onclick="downloadPolicy()" style="width:100%; justify-content:center; padding:12px; font-weight:600; border:1px solid var(--primary); color:var(--primary);">
+                                <i class="fas fa-download"></i> Download Policy PDF
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">My Leave Applications</h3>
-                <button class="btn btn-primary" onclick="openModal('applyLeaveModal')">
-                    <i class="fas fa-plus"></i> Apply for Leave
-                </button>
+            <!-- Admin View (Hidden by default) -->
+            <div id="adminView" class="content hide">
+                <div class="content-header">
+                    <div>
+                        <div class="content-title">Admin Control Center</div>
+                        <h1 class="content-headline">Team Leave Management</h1>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" style="padding: 10px 16px;">All Departments <i class="fas fa-chevron-down"></i></button>
+                        <button class="btn btn-primary" onclick="exportToCSV()" style="padding: 10px 16px;">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="admin-tab-dashboard" class="tab-section">
+                    <div class="stats-row">
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name">Total Requests <span class="badge new-badge">+2 New</span></div>
+                                <div class="stat-number" id="adminTotalLeaves">0</div>
+                            </div>
+                            <div class="stat-icon-bg"><i class="fas fa-list-ul"></i></div>
+                        </div>
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name">Pending Approval</div>
+                                <div class="stat-number" id="adminPendingLeaves" style="color:var(--primary-light);">0</div>
+                            </div>
+                            <div class="stat-icon-bg"><i class="fas fa-clipboard-list"></i></div>
+                        </div>
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name">On Leave Today</div>
+                                <div class="stat-number" id="adminOnLeaveToday" style="color:var(--success);">0</div> 
+                            </div>
+                            <div class="stat-icon-bg"><i class="fas fa-umbrella-beach"></i></div>
+                        </div>
+                        <div class="top-stat-card">
+                            <div class="stat-box">
+                                <div class="stat-name">Denied</div>
+                                <div class="stat-number" id="adminRejectedLeavesDisplay" style="color:var(--danger);">0</div> 
+                            </div>
+                            <div class="stat-icon-bg" style="color:#fee2e2;"><i class="fas fa-times-circle"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="layout-split">
+                        <div class="side-widget-area" style="max-width:100%; flex:1;">
+                            <!-- Current Availability Card -->
+                            <div class="widget-card">
+                                <div class="widget-title" style="color:var(--primary);">
+                                    Current Team Availability
+                                </div>
+                                <div class="widget-subtitle">Live overview of active staff vs leaves</div>
+                                
+                                <div class="team-grid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="admin-tab-applications" class="tab-section hide">
+                    <div class="main-list-area">
+                        <div class="list-section-header">
+                            <span>Incoming Leave Requests</span>
+                            <span style="font-size:13px; font-weight:400; color:var(--gray-400);">Showing pending requests</span>
+                        </div>
+                        <div class="list-container" id="allLeavesList">
+                            <!-- Injected admin cards go here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="admin-tab-management" class="tab-section hide">
+                    <div class="list-section-header" style="margin-bottom:16px;">
+                        <span>Team Operations & Schema Management</span>
+                    </div>
+                    
+                    <div style="display:flex; gap:24px;">
+                        <div style="flex:1;">
+                            <div class="widget-card">
+                                <div class="widget-title" style="display:flex; justify-content:space-between; align-items:center;">
+                                    Active Teams
+                                    <button class="btn btn-warning" onclick="restoreEmployeeLeaves()" style="padding:4px 12px; font-size:12px; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.2);"><i class="fas fa-sync-alt"></i> Restore All Leaves</button>
+                                </div>
+                                <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:13px;">
+                                    <thead style="border-bottom:1px solid var(--gray-200); text-align:left; color:var(--gray-500);">
+                                        <tr><th style="padding:12px 8px;">Team</th><th style="padding:12px 8px;">Department</th><th style="padding:12px 8px;">Manager</th></tr>
+                                    </thead>
+                                    <tbody id="teamsTable" style="color:var(--gray-800);"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="flex:1;">
+                            <div class="widget-card">
+                                <div class="widget-title">System Leave Types</div>
+                                <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:13px;">
+                                    <thead style="border-bottom:1px solid var(--gray-200); text-align:left; color:var(--gray-500);">
+                                        <tr><th style="padding:12px 8px;">Type</th><th style="padding:12px 8px;">Default Days</th><th style="padding:12px 8px;">Description</th></tr>
+                                    </thead>
+                                    <tbody id="leaveTypesTable" style="color:var(--gray-800);"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="leave-grid" id="leavesContainer"></div>
+
         </div>
     </div>
 
-    <div class="container hide" id="adminView">
-        <div class="page-header">
-            <h1 class="page-title">Admin Dashboard</h1>
-            <p class="page-subtitle">Manage all employee leave requests and approvals</p>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Total Leaves</div>
-                    <div class="stat-icon blue">
-                        <i class="fas fa-file-alt"></i>
-                    </div>
-                </div>
-                <div class="stat-value" id="adminTotalLeaves">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Pending Review</div>
-                    <div class="stat-icon orange">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                </div>
-                <div class="stat-value" id="adminPendingLeaves">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Approved</div>
-                    <div class="stat-icon green">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                </div>
-                <div class="stat-value" id="adminApprovedLeaves">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-label">Total Employees</div>
-                    <div class="stat-icon blue">
-                        <i class="fas fa-users"></i>
-                    </div>
-                </div>
-                <div class="stat-value" id="totalEmployees">0</div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">All Leave Requests</h3>
-            </div>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Employee</th>
-                            <th>Leave Type</th>
-                            <th>Start Date</th>
-                            <th>End Date</th>
-                            <th>Days</th>
-                            <th>Reason</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="allLeavesTable"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
+    <!-- Modals -->
     <div class="modal" id="applyLeaveModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -208,30 +302,28 @@
             <div class="modal-body">
                 <form id="leaveForm" onsubmit="event.preventDefault(); applyLeave();">
                     <div class="form-group">
-                        <label for="leaveType">Leave Type <span class="required">*</span></label>
+                        <label for="leaveType">Leave Type <span style="color:var(--danger);">*</span></label>
                         <select id="leaveType" required>
                             <option value="">Select leave type</option>
-                            <option value="casual">Casual Leave</option>
-                            <option value="sick">Sick Leave</option>
-                            <option value="vacation">Vacation Leave</option>
-                            <option value="emergency">Emergency Leave</option>
-                            <option value="maternity">Maternity Leave</option>
-                            <option value="paternity">Paternity Leave</option>
+                            <option value="1">Casual Leave</option>
+                            <option value="2">Sick Leave</option>
+                            <option value="3">Vacation Leave</option>
+                            <option value="4">Family Emergency</option>
                         </select>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="startDate">Start Date <span class="required">*</span></label>
+                    <div style="display:flex; gap:20px;">
+                        <div class="form-group" style="flex:1;">
+                            <label for="startDate">Start Date <span style="color:var(--danger);">*</span></label>
                             <input type="date" id="startDate" required>
                         </div>
-                        <div class="form-group">
-                            <label for="endDate">End Date <span class="required">*</span></label>
+                        <div class="form-group" style="flex:1;">
+                            <label for="endDate">End Date <span style="color:var(--danger);">*</span></label>
                             <input type="date" id="endDate" required>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="reason">Reason <span class="required">*</span></label>
-                        <textarea id="reason" placeholder="Please provide a detailed reason for your leave" required></textarea>
+                        <label for="reason">Title / Reason <span style="color:var(--danger);">*</span></label>
+                        <textarea id="reason" placeholder="Please provide a clear title or reason for your leave" required></textarea>
                     </div>
                 </form>
             </div>
@@ -240,6 +332,68 @@
                 <button class="btn btn-primary" onclick="applyLeave()">
                     <i class="fas fa-paper-plane"></i> Submit Application
                 </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="leaveDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Leave Details</h3>
+                <span class="modal-close" onclick="closeModal('leaveDetailsModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <h4 style="font-size:16px; margin-bottom:12px;">Comments</h4>
+                <div id="commentsList" style="margin-bottom:12px; max-height:200px; overflow-y:auto; background:var(--gray-50); padding:16px; border-radius:8px;">
+                    Loading...
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="newComment" placeholder="Add a comment..." style="flex:1; padding:10px; border:1px solid var(--gray-300); border-radius:8px;">
+                    <button class="btn btn-primary" id="btnSubmitComment">Send</button>
+                </div>
+                
+                <h4 style="font-size:16px; margin-top:32px; margin-bottom:12px;">Documents</h4>
+                <div id="documentsList" style="margin-bottom:12px;">
+                    Loading...
+                </div>
+                <div style="background:var(--gray-50); padding:16px; border-radius:8px; border:1px dashed var(--gray-300);">
+                    <input type="file" id="documentUpload" style="margin-bottom:12px; width:100%;">
+                    <button class="btn btn-secondary" style="width:100%; justify-content:center;" id="btnUploadDoc"><i class="fas fa-upload"></i> Upload</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keep Profile Modal for existing JS bindings -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">User Profile & Info</h3>
+                <span class="modal-close" onclick="closeModal('profileModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Welcome to Luminous Enterprise.</p>
+                <p style="color:var(--gray-500); margin-top:8px;">Additional configurations and profile components can be accessed here.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Component Overlays -->
+    <div id="toast-container"></div>
+    
+    <div class="modal" id="customPromptModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Action Required</h3>
+                <span class="modal-close" onclick="document.getElementById('customPromptModal').classList.remove('active')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="promptMessage" style="font-size:14px; margin-bottom:12px; color:var(--gray-800);"></p>
+                <input type="text" id="promptInput" style="width:100%; padding:10px; border:1px solid var(--gray-300); border-radius:6px; font-size:14px;" autocomplete="off">
+            </div>
+            <div class="modal-footer" style="padding-top:16px;">
+                <button class="btn btn-secondary" id="promptCancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="promptConfirmBtn">Confirm Action</button>
             </div>
         </div>
     </div>

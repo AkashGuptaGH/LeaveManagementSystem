@@ -12,8 +12,11 @@ const login = async (req, res) => {
     }
 
     try {
-        const [users] = await db.query(
-            'SELECT * FROM users WHERE user_id = ?',
+        const [users] = await db.query(`
+            SELECT u.*, r.role_name as role 
+            FROM users u 
+            LEFT JOIN roles r ON u.role_id = r.role_id 
+            WHERE u.user_id = ?`,
             [username.toUpperCase()]
         );
 

@@ -1,5 +1,4 @@
-// Load environment variables from .env file
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 
 // Import required modules
 const express = require('express');
